@@ -39,35 +39,5 @@ class HTTPKerberosAuth(HTTPSPNEGOAuth):
             sanitize_mutual_error_response=sanitize_mutual_error_response)
 
     def generate_request_header(self, response, host, is_preemptive=False):
-        # This method needs to be shimmed because `host` isn't exposed to
-        # __init__() and we need to derive things from it.  Also, __init__()
-        # can't fail, in the strictest compatability sense.
-        try:
-            if self.principal is not None:
-                gss_stage = "acquiring credentials"
-                name = gssapi.Name(
-                    self.principal, gssapi.NameType.hostbased_service)
-                self.creds = gssapi.Credentials(name=name, usage="initiate")
-
-            # contexts still need to be stored by host, but hostname_override
-            # allows use of an arbitrary hostname for the GSSAPI exchange (eg,
-            # in cases of aliased hosts, internal vs external, CNAMEs w/
-            # name-based HTTP hosting)
-            if self.service is not None:
-                gss_stage = "initiating context"
-                kerb_host = host
-                if self.hostname_override:
-                    kerb_host = self.hostname_override
-
-                kerb_spn = "{0}@{1}".format(self.service, kerb_host)
-                self.target_name = gssapi.Name(
-                    kerb_spn, gssapi.NameType.hostbased_service)
-
-            return HTTPSPNEGOAuth.generate_request_header(self, response,
-                                                          host, is_preemptive)
-        except gssapi.exceptions.GSSError as error:
-            msg = error.gen_message()
-            log.exception(
-                "generate_request_header(): {0} failed:".format(gss_stage))
-            log.exception(msg)
-            raise SPNEGOExchangeError("%s failed: %s" % (gss_stage, msg))
+        """TODO: Implement this function"""
+        pass

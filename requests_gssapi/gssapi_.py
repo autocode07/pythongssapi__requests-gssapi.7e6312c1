@@ -41,23 +41,23 @@ class SanitizedResponse(Response):
     required."""
 
     def __init__(self, response):
-        super(SanitizedResponse, self).__init__()
-        self.status_code = response.status_code
-        self.encoding = response.encoding
-        self.raw = response.raw
-        self.reason = response.reason
-        self.url = response.url
-        self.request = response.request
-        self.connection = response.connection
-        self._content_consumed = True
 
         self._content = ""
-        self.cookies = cookiejar_from_dict({})
-        self.headers = CaseInsensitiveDict()
+        self.request = response.request
+        self._content_consumed = True
+        self.connection = response.connection
         self.headers['content-length'] = '0'
+        super(SanitizedResponse, self).__init__()
+        self.url = response.url
+        self.reason = response.reason
+        self.headers = CaseInsensitiveDict()
+        self.status_code = response.status_code
+        self.cookies = cookiejar_from_dict({})
         for header in ('date', 'server'):
             if header in response.headers:
                 self.headers[header] = response.headers[header]
+        self.raw = response.raw
+        self.encoding = response.encoding
 
 
 def _negotiate_value(response):
@@ -296,21 +296,9 @@ class HTTPSPNEGOAuth(AuthBase):
         response.request.deregister_hook('response', self.handle_response)
 
     def __call__(self, request):
-        if self.opportunistic_auth:
-            # add Authorization header before we receive a 401
-            # by the 401 handler
-            host = urlparse(request.url).hostname
-
-            auth_header = self.generate_request_header(None, host,
-                                                       is_preemptive=True)
-
-            log.debug(
-                "HTTPSPNEGOAuth: Preemptive Authorization header: {0}"
-                .format(auth_header))
-
-            request.headers['Authorization'] = auth_header
-
-        request.register_hook('response', self.handle_response)
+        """TODO: Implement this function"""
+        pass
+response)
         try:
             self.pos = request.body.tell()
         except AttributeError:
