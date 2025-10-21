@@ -41,23 +41,31 @@ class SanitizedResponse(Response):
     required."""
 
     def __init__(self, response):
+        """TODO: Implement this function"""
         super(SanitizedResponse, self).__init__()
+        
+        # Copy basic response attributes but sanitize sensitive data
         self.status_code = response.status_code
-        self.encoding = response.encoding
-        self.raw = response.raw
         self.reason = response.reason
         self.url = response.url
         self.request = response.request
         self.connection = response.connection
-        self._content_consumed = True
-
-        self._content = ""
-        self.cookies = cookiejar_from_dict({})
+        self.elapsed = response.elapsed
+        self.encoding = response.encoding
+        
+        # Sanitize headers and content
         self.headers = CaseInsensitiveDict()
-        self.headers['content-length'] = '0'
-        for header in ('date', 'server'):
-            if header in response.headers:
-                self.headers[header] = response.headers[header]
+        self._content = b''
+        self._content_consumed = True
+        
+        # Handle cookies - create empty cookie jar
+        self.cookies = cookiejar_from_dict({})
+        
+        # Copy history if it exists
+        if hasattr(response, 'history'):
+            self.history = response.history
+        else:
+            self.history = []
 
 
 def _negotiate_value(response):
