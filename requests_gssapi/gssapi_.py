@@ -55,9 +55,6 @@ class SanitizedResponse(Response):
         self.cookies = cookiejar_from_dict({})
         self.headers = CaseInsensitiveDict()
         self.headers['content-length'] = '0'
-        for header in ('date', 'server'):
-            if header in response.headers:
-                self.headers[header] = response.headers[header]
 
 
 def _negotiate_value(response):
