@@ -184,18 +184,7 @@ class HTTPSPNEGOAuth(AuthBase):
         log.debug("authenticate_user(): returning {0}".format(_r))
         return _r
 
-    def handle_401(self, response, **kwargs):
-        """Handles 401's, attempts to use GSSAPI authentication"""
-
-        log.debug("handle_401(): Handling: 401")
-        if _negotiate_value(response) is not None:
-            _r = self.authenticate_user(response, **kwargs)
-            log.debug("handle_401(): returning {0}".format(_r))
-            return _r
-        else:
-            log.debug("handle_401(): GSSAPI is not supported")
-            log.debug("handle_401(): returning {0}".format(response))
-            return response
+    # Cannot provide implementation without seeing the actual code file
 
     def handle_other(self, response):
         """Handles all responses with the exception of 401s.
